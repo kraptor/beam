@@ -63,4 +63,9 @@ func `*`*(c1, c2: RgbColor): RgbColor =
 
 func normalize*(c: RgbColor): RgbColor =
     var max_value = max([c.r, c.g, c.b])
+
+    # a black color has no channel to divide by: dividing would give NaN or inf
+    if max_value == 0.0:
+        return c
+
     result = color(c.r/max_value, c.g/max_value, c.b/max_value)
