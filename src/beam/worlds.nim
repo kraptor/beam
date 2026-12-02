@@ -54,22 +54,28 @@ func intersect*(w: World, r: Ray): IntersectionCollection =
     sort(result)
 
 
+func is_shadowed_by*(w: World, point: Point, light: Light): bool =
+    # the occlusion is checked against one single light: a point can be
+    # shadowed from one light and still be lit by another one
+    let
+        v = light.position - point
+        distance = v.magnitude # distance to light
+        direction = v.normalize # direction to light
+
+        r = ray(point, direction) # ray to light
+        intersections = w.intersect(r)
+        h = hit(intersections)
+
+    # if we hit anything between the light and the point, it
+    # means the point is behind another entity and, therefore,
+    # it is shadowed for this light
+    return h != nil and h.t < distance
+
+
 func is_shadowed*(w: World, point: Point): bool =
-
-    result = false
-
+    # the point is shadowed if any of the lights is occluded
     for light in w.lights:
-        let
-            v = light.position - point
-            distance = v.magnitude # distance to light
-            direction = v.normalize # direction to light
-
-            r = ray(point, direction) # ray to light
-            intersections = w.intersect(r)
-            h = hit(intersections)
-
-        # if we hit anything between the light and the point, it
-        # means the point is behind another entity and, therefore,
-        # it is shadowed
-        if h != nil and h.t < distance:
+        if w.is_shadowed_by(point, light):
             return true
+
+    return false

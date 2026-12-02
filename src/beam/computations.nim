@@ -79,7 +79,7 @@ func shade_hit*(w: World, c: Computation, remaining: int = MAX_RAY_BOUNCES): Col
 
     # the surface contribution is accumulated once per light
     for light in w.lights:
-        let shadowed = w.is_shadowed(c.over_point)
+        let shadowed = w.is_shadowed_by(c.over_point, light)
         result = result + lighting(
             c.intersection.entity.material,
             c.intersection.entity,
