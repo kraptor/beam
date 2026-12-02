@@ -55,9 +55,15 @@ func shade_hit*(w: World, c: Computation, remaining: int = MAX_RAY_BOUNCES): Col
 
 
 func color_at*(w: World, r: Ray, remaining: int = MAX_RAY_BOUNCES): Color =
-    for intersection in w.intersect(r):
-        if intersection.t >= 0:
-            return shade_hit(w, prepare_computations(intersection, r), remaining)
+    # the same rule as hit(): the smallest positive t. A ray that starts exactly
+    # on a surface must not hit that surface, otherwise it shades (and shadows)
+    # itself
+    let h = hit(w.intersect(r))
+
+    if h == nil:
+        return Color.BLACK
+
+    return shade_hit(w, prepare_computations(h, r), remaining)
 
 
 func reflected_color*(w: World, comps: Computation, remaining: int = MAX_RAY_BOUNCES): Color =
