@@ -76,23 +76,23 @@ func reflected_color*(w: World, comps: Computation, remaining: int = MAX_RAY_BOU
 
 func shade_hit*(w: World, c: Computation, remaining: int = MAX_RAY_BOUNCES): Color =
     result = color(0, 0, 0)
+
+    # the surface contribution is accumulated once per light
     for light in w.lights:
-        let
-            shadowed = w.is_shadowed(c.over_point)
-            surface = lighting(
-                c.intersection.entity.material,
-                c.intersection.entity,
-                light,
-                c.point,
-                c.eyev,
-                c.normalv,
-                shadowed
-            )
-            reflected = reflected_color(w, c, remaining - 1)
+        let shadowed = w.is_shadowed(c.over_point)
+        result = result + lighting(
+            c.intersection.entity.material,
+            c.intersection.entity,
+            light,
+            c.point,
+            c.eyev,
+            c.normalv,
+            shadowed
+        )
 
-        result = result + surface + reflected
-
-    # result = result.normalize()
+    # the reflection is a property of the surface, not of each light:
+    # it must be added once, not once per light
+    result = result + reflected_color(w, c, remaining - 1)
 
 
 
