@@ -39,7 +39,12 @@ func magnitude*(v: Vector): Real {.inline.} =
     sqrt magnitude_squared(v)
 
 func normalize*(v: Vector): Vector =
-    Vector(Tuple(v) / v.magnitude)
+    # a zero vector has no direction: dividing by its magnitude would give NaN
+    let m = v.magnitude
+    if m == 0:
+        return v
+
+    Vector(Tuple(v) / m)
 
 func dot*(a, b: Vector): Real =
     a.x * b.x +

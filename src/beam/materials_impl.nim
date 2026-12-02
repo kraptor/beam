@@ -33,8 +33,16 @@ func lighting*(material: PhongMaterial, entity: Entity, light: PointLight, point
         return ambient
 
     let
-        # find the direction to the light source
-        lightv = (light.position - point).normalize
+        # the direction to the light source. When the light is exactly at the
+        # point there is no direction, so only the ambient contribution applies
+        to_light = light.position - point
+        to_light_magnitude = to_light.magnitude
+
+    if to_light_magnitude == 0:
+        return ambient
+
+    let
+        lightv = to_light.normalize
 
         # light_dot_normal represents the cosine of the angle between the
         # light vector and the normal vector. A negative number means the
