@@ -69,7 +69,9 @@ func reflected_color*(w: World, comps: Computation, remaining: int = MAX_RAY_BOU
 
     let
         reflect_ray = ray(comps.over_point, comps.reflectv)
-        color = color_at(w, reflect_ray, remaining)
+        # this bounce is one of the remaining ones, so the recursive lookup
+        # uses one less bounce
+        color = color_at(w, reflect_ray, remaining - 1)
 
     return color * comps.intersection.entity.material.reflective
 
@@ -91,8 +93,9 @@ func shade_hit*(w: World, c: Computation, remaining: int = MAX_RAY_BOUNCES): Col
         )
 
     # the reflection is a property of the surface, not of each light:
-    # it must be added once, not once per light
-    result = result + reflected_color(w, c, remaining - 1)
+    # it must be added once, not once per light. The depth is decremented in
+    # reflected_color, which is where the bounce is actually consumed
+    result = result + reflected_color(w, c, remaining)
 
 
 
